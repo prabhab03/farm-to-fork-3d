@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Farm to Fork – The 3D Agriculture Adventure</title>
+  <meta name="description" content="An interactive 3D educational farming simulation game on the 7 stages of agriculture for Class 4 and 5 CBSE Science students." />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='30' fill='%232c8a4c'/%3E%3Cpath d='M32 50V18M32 34c-8-2-12-8-12-14 7 2 12 7 12 14zm0-8c8-2 12-8 12-14-7 2-12 7-12 14z' stroke='%23ffe066' stroke-width='4' fill='%23f7cb45' stroke-linecap='round'/%3E%3C/svg%3E" />
+  <style>/*__STYLES__*/</style>
+</head>
+<body>
+  <canvas id="game-canvas" aria-label="3D Farm Adventure World"></canvas>
+
+  <!-- Floating Toast Feedback -->
+  <div id="feedback-banner" class="hidden" role="status" aria-live="polite"></div>
+
+  <!-- Title Screen Floating Over Live 3D Sunny Farm -->
+  <section id="title-screen" aria-label="Welcome to Farm to Fork">
+    <div class="title-top-row">
+      <div class="cbse-tag">Class 4 &amp; 5 CBSE Science • 7 Stages of Agriculture</div>
+      <div style="display:flex; gap:8px;">
+        <button id="title-sfx-btn" class="icon-btn active" title="Toggle Sound Effects" aria-label="Toggle Sound Effects">&#128266;</button>
+        <button id="title-voice-btn" class="icon-btn active" title="Toggle Voice Narrator" aria-label="Toggle Voice Narrator">&#128483;</button>
+      </div>
+    </div>
+
+    <div class="title-card">
+      <h1>Farm to Fork</h1>
+      <p class="subtitle">The 3D Agriculture Adventure</p>
+      <div class="title-actions">
+        <button id="btn-start" class="btn btn-primary btn-play-main">&#9654; Start Farming Adventure</button>
+      </div>
+      <div class="title-sub-actions">
+        <button id="btn-open-arcade" class="btn btn-gold">&#127918; Mini-Games Arcade</button>
+        <button id="btn-open-sequence" class="btn btn-sky">&#128257; Stage Order Game</button>
+        <button id="btn-open-master" class="btn btn-barn">&#127942; Master Farmer Challenge</button>
+      </div>
+    </div>
+
+    <div style="color:#fff; font-size:13px; font-weight:800; text-shadow:0 2px 6px rgba(0,0,0,0.55); text-align:center;">
+      Drag to rotate 3D farm • Scroll to zoom • Click plots or use WASD / Arrows / Touch Pad
+    </div>
+  </section>
+
+  <!-- Main In-Game HUD -->
+  <div id="hud" class="hidden">
+    <div class="hud-top">
+      <nav id="stage-stepper" class="stage-stepper" aria-label="Stages of Agriculture Progress"></nav>
+      <div class="hud-stats">
+        <div class="stat-pill score" title="Score">&#127942; <span id="hud-score">0</span></div>
+        <div class="stat-pill stars" title="Stars Earned">&#11088; <span id="hud-stars">0</span></div>
+        <button id="btn-badges" class="icon-btn" title="Badges &amp; Rewards" aria-label="Badges">&#127894;</button>
+        <button id="btn-arcade-hud" class="icon-btn" title="Mini-Games" aria-label="Mini-Games">&#127918;</button>
+        <button id="btn-sfx" class="icon-btn active" title="Toggle Sound" aria-label="Toggle Sound">&#128266;</button>
+        <button id="btn-voice" class="icon-btn active" title="Toggle Voice" aria-label="Toggle Voice">&#128483;</button>
+        <button id="btn-menu" class="icon-btn" title="Main Menu" aria-label="Main Menu">&#8962;</button>
+      </div>
+    </div>
+
+    <div class="hud-mid-left">
+      <div id="mission-box" class="mission-box">
+        <div class="mission-header">
+          <span id="mission-title" class="mission-title">Level 1: Prepare the Soil</span>
+          <button id="btn-read-aloud" class="icon-btn" style="width:34px;height:34px;font-size:15px;" title="Read Instruction Aloud" aria-label="Read Aloud">&#128264;</button>
+        </div>
+        <p id="mission-text" class="mission-text"></p>
+        <div class="prog-wrap">
+          <div class="prog-bar"><div id="prog-fill" class="prog-fill"></div></div>
+          <span id="prog-label" class="prog-label">0 / 20</span>
+        </div>
+      </div>
+      <div id="fact-toast" class="fact-toast hidden"></div>
+    </div>
+
+    <div class="hud-bottom">
+      <div id="action-dock" class="action-dock" aria-label="Farming Tools and Choices"></div>
+
+      <div style="display:flex; flex-direction:column; gap:8px; align-items:flex-end;">
+        <div class="cam-bar">
+          <div class="cam-pills" role="group" aria-label="Camera View">
+            <button id="cam-3p" class="cam-pill active" data-cam="3p">3rd Person</button>
+            <button id="cam-1p" class="cam-pill" data-cam="1p">1st Person</button>
+            <button id="cam-drone" class="cam-pill" data-cam="drone">Drone</button>
+          </div>
+        </div>
+        <div class="dpad-wrap" aria-label="Touch Controls">
+          <div class="dpad">
+            <span class="empty"></span>
+            <button data-dir="up" aria-label="Move Up">&#9650;</button>
+            <span class="empty"></span>
+            <button data-dir="left" aria-label="Move Left">&#9664;</button>
+            <button data-dir="down" aria-label="Move Down">&#9660;</button>
+            <button data-dir="right" aria-label="Move Right">&#9654;</button>
+          </div>
+          <button id="btn-act" class="act-btn" aria-label="Farm Action">ACT</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Spot the Mistake Live 3D Banner -->
+  <div id="spot-bar" class="hidden">
+    <strong id="spot-title">Spot the Mistake!</strong>
+    <p id="spot-prompt"></p>
+    <div style="display:flex; gap:8px; justify-content:center; flex-wrap:wrap;">
+      <button id="spot-exit" class="btn btn-cream" style="min-height:40px; padding:6px 14px; font-size:14px;">Back to Farm</button>
+    </div>
+  </div>
+
+  <!-- Universal Modal Container for Quizzes, Mini-Games, Badges & Master Farmer -->
+  <div id="modal-backdrop" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div id="modal-card" class="modal-card"></div>
+  </div>
+
+  <script>/*__MATH_GL__*/</script>
+  <script>/*__AUDIO__*/</script>
+  <script>/*__DATA__*/</script>
+  <script>/*__WORLD__*/</script>
+  <script>/*__GAME__*/</script>
+</body>
+</html>
